@@ -25,7 +25,7 @@ Some things I learned the hard way, so you don't have to:
 
 ### What it unlocked for me
 
-The point of the API was never the dashboard. I have an agent that plans my training week, and the Personal API is its ground truth. The consideration list I actually use:
+The point of the API was never the dashboard. I have an agent that plans my training week, and the Personal API is its ground truth. Once the week is planned, the agent pushes the workouts to [intervals.icu](https://intervals.icu), which syncs them to my Garmin watch, so each session is waiting on my wrist when it's time to train. The consideration list I actually use:
 
 **Time and place**
 
