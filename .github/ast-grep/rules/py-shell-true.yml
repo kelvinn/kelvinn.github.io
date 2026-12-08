@@ -1,0 +1,9 @@
+id: py-shell-true
+language: python
+severity: error
+# shell=True passes the command through the shell, so any interpolated value can inject commands.
+rule:
+  any:
+    - pattern: $FN($$$ARGS, shell=True)
+    - pattern: $FN(shell=True, $$$ARGS)
+message: Avoid shell=True. Pass the command as a list of arguments so no shell parses it.

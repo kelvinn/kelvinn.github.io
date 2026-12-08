@@ -1,0 +1,6 @@
+id: py-no-exec
+language: python
+severity: error
+rule:
+  pattern: exec($$$ARGS)
+message: Avoid exec(); it runs arbitrary code. Write the logic as ordinary functions instead.

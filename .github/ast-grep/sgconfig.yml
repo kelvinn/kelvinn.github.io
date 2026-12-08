@@ -1,0 +1,5 @@
+# ast-grep project configuration, used by .github/workflows/security.yml.
+# Run locally with: ast-grep scan --config .github/ast-grep/sgconfig.yml .
+# Rule directories are resolved relative to this file.
+ruleDirs:
+  - rules
