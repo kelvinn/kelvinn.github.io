@@ -1,0 +1,6 @@
+id: py-no-eval
+language: python
+severity: error
+rule:
+  pattern: eval($$$ARGS)
+message: Avoid eval(); it runs arbitrary code. Parse the input explicitly (for example with ast.literal_eval or json.loads).

@@ -1,0 +1,12 @@
+id: js-innerhtml-assignment
+language: javascript
+severity: warning
+# Only our hand-written site scripts. Vendored minified libraries and the
+# generated static/html pages are not ours to fix.
+files:
+  - "assets/js/**"
+ignores:
+  - "**/*.min.js"
+rule:
+  pattern: $EL.innerHTML = $VALUE
+message: Assigning innerHTML can inject markup. Prefer textContent or createElement unless the value is trusted static markup.

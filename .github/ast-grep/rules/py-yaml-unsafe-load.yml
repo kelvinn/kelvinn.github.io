@@ -1,0 +1,7 @@
+id: py-yaml-unsafe-load
+language: python
+severity: error
+# Only the single-argument form: yaml.load(x) with no Loader is unsafe by default.
+rule:
+  pattern: yaml.load($ARG)
+message: yaml.load() without a Loader can build arbitrary Python objects. Use yaml.safe_load().
