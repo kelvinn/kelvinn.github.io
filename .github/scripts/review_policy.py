@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Risk rules for the pull request review gate (.github/workflows/review.yml).
 
 Fixed rules can mark a PR high risk. Claude's rating can only raise it, never lower it.
@@ -187,7 +186,7 @@ def decide(reasons, answer):
 
 def comment_body(verdict, head_sha):
     def quiet(text):
-        return text.replace("@", "@​")  # model text must not ping anyone
+        return text.replace("@", "@\u200b")  # model text must not ping anyone
 
     result = "✅ passed" if verdict["passed"] else "❌ blocked"
     lines = [COMMENT_MARKER, f"### Review: {result}, {verdict['risk']} risk", f"Commit `{head_sha[:7]}`", ""]

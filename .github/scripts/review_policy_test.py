@@ -17,10 +17,10 @@ def commit(login="dependabot[bot]", verified=True, message="Bump x from 1.2.0 to
 
 
 def reasons(**overrides):
-    args = dict(
-        pr_author="kelvinn", head_ref="claude/thing", title="Change", files=[("README.md", 1)],
-        commits=[], patch_for=lambda path: "", fix_files=[],
-    )
+    args = {
+        "pr_author": "kelvinn", "head_ref": "claude/thing", "title": "Change", "files": [("README.md", 1)],
+        "commits": [], "patch_for": lambda path: "", "fix_files": [],
+    }
     args.update(overrides)
     return policy.rule_reasons(**args)
 
