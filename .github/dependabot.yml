@@ -16,6 +16,9 @@ updates:
       time: "09:00"
       timezone: "UTC"
     open-pull-requests-limit: 10
+    # Wait a week before proposing a brand-new release (supply-chain safety).
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci"
       include: "scope"
@@ -35,6 +38,9 @@ updates:
       time: "09:00"
       timezone: "UTC"
     open-pull-requests-limit: 10
+    # Wait a week before proposing a brand-new release (supply-chain safety).
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "deps"
       include: "scope"

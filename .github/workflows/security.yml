@@ -1,12 +1,16 @@
 name: Security
 
-# Daily static analysis. Two independent jobs:
-# - Semgrep: registry rulesets (p/default, p/github-actions), run daily on a schedule.
+# Static analysis on every pull request, on pushes to main and daily. Two independent jobs, both required checks:
+# - Semgrep: registry rulesets (p/default, p/github-actions).
 # - ast-grep: this repo's own structural rules in .github/ast-grep/.
-# Both upload SARIF to the Security tab (code scanning). A job fails when it finds
-# something, so a red run is the signal to look.
+# SARIF goes to the Security tab (code scanning) on push and schedule only: a pull request token cannot upload it.
+# A job fails when it finds something, so a red run is the signal to look.
 
 on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
   schedule:
     # Every day at 07:17 UTC.
     - cron: "17 7 * * *"
@@ -30,12 +34,12 @@ jobs:
       security-events: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -57,8 +61,8 @@ jobs:
           exit 0
 
       - name: Upload Semgrep SARIF
-        if: always() && hashFiles('semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4
+        if: always() && github.event_name != 'pull_request' && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           sarif_file: semgrep.sarif
           category: semgrep
@@ -78,12 +82,12 @@ jobs:
       security-events: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
 
@@ -101,8 +105,8 @@ jobs:
           exit 0
 
       - name: Upload ast-grep SARIF
-        if: always() && hashFiles('ast-grep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4
+        if: always() && github.event_name != 'pull_request' && hashFiles('ast-grep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           sarif_file: ast-grep.sarif
           category: ast-grep
