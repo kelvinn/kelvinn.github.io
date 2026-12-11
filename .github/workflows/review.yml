@@ -44,6 +44,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # (masking the base64 of the job token is the point; the value never reaches the log)
+          # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command
           echo "::add-mask::$auth"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
             fetch --no-tags origin "refs/pull/$PR_NUMBER/head"

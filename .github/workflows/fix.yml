@@ -4,7 +4,7 @@ name: Fix
 # change in a job that cannot push; a second, clean job commits it.
 on:
   workflow_run:
-    workflows: [CI (Non-Main Branches), Deploy Hugo site to Pages, Review]
+    workflows: [CI (Non-Main Branches), Deploy Hugo site to Pages, Security, Review]
     types: [completed]
 
 permissions: {}
