@@ -1,6 +1,6 @@
 name: CI (Non-Main Branches)
 
-# The auto-merge and Dependabot repair workflows reference this workflow by name.
+# The fix workflow (fix.yml) references this workflow by name.
 # Rename it there too if you change it here.
 on:
   push:
@@ -63,6 +63,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+
+      - name: Test the review rules
+        run: python -m unittest discover .github/scripts -p '*_test.py'
 
       - name: Run tests
         run: |

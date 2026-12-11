@@ -1,10 +1,10 @@
 # Dependabot version updates.
 #
 # Minor and patch updates are grouped into one PR per ecosystem and are merged
-# automatically once CI passes (see workflows/auto-merge.yml).
+# automatically once the required checks pass (see workflows/auto-merge.yml and review.yml).
 # Major updates are intentionally NOT grouped, so each arrives as its own PR
-# that is labelled `needs-review` instead of being merged automatically.
-# Failing PRs are handed to workflows/dependabot-pr-repair.yml.
+# that the review check rates high risk, so a person merges it.
+# Failing PRs are handed to workflows/fix.yml.
 
 version: 2
 updates:

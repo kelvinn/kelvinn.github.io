@@ -143,17 +143,17 @@ order by week;
 
 # Agent Notes
 
-## Auto-Merge and Dependabot Automation
+## Pull Requests, Review and Auto-Merge
 
 PR merging and dependency updates are handled by these pieces under `.github/`:
 
 - `dependabot.yml`: weekly `github-actions` and `pip` updates. Minor and patch updates are grouped per ecosystem; majors arrive as individual PRs.
-- `workflows/auto-merge.yml`: squash-merges a PR once `CI (Non-Main Branches)` and `Deploy Hugo site to Pages` have both passed on its head commit, then dispatches `hugo.yaml` (a `GITHUB_TOKEN` merge does not trigger the push deploy). It only acts on PRs from the repo owner (same-repo branch, every commit authored by the owner) and from Dependabot; everyone else's PRs are ignored. Withheld PRs get the `needs-review` label and a comment listing why:
-  - Owner PRs: `claude/issue-N` factory PRs; PRs touching protected paths (`.github/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `hugo.toml`, `requirements.txt`, `CNAME`, `.well-known/`); and PRs whose added text is over ~200k characters or that the content scan flags. The scan is a read-only `claude-code-action` run over the added lines of text files (skipping lockfiles, `data/*.csv`, binaries and images, so images are never scanned), looking for spam, sexual content, hate, harassment and extreme swearing. Any scan error counts as a flag.
-  - Dependabot PRs: major bumps, PRs with no update metadata, and PRs carrying a repair commit. These skip the content scan.
-  - The logic lives in `scripts/pr_policy.py` (tested in `tests/test_pr_policy.py`); the workflow only runs the default-branch copy and never checks out PR code.
-- `workflows/dependabot-pr-repair.yml`: every 4 hours, finds a failing non-major `pip` Dependabot PR and runs `anthropics/claude-code-action` to fix it. The workflow re-verifies the fix, then pushes a `fix: repair Dependabot PR checks` commit using `DEPENDABOT_REPAIR_TOKEN`. It gives up after 2 attempts, or when nothing changes, and labels the PR `needs-review`. It never edits `.github/`.
+- Branch ruleset "Protect main": a PR is required, threads must be resolved, squash only, and the required checks are `review`, `Lint`, `Test`, `Build`, `HTML Validation`, `Internal Link Check`, `Image Alt Text Check` and `Markdown Lint`. Only the repository owner can bypass it.
+- `workflows/review.yml`: the required `review` check. It runs from the base branch (`pull_request_target`, so a PR cannot rewrite its own review), applies fixed risk rules from `scripts/review_policy.py` (tested by `scripts/review_policy_test.py`, run in `ci.yaml`), and asks Claude to rate the risk and find serious bugs. Low and medium pass. High fails: over 5,000 changed lines (lockfiles excluded), anything under `.github/`, `.claude/`, `CLAUDE.md`, `AGENTS.md`, `hugo.toml`, `CNAME`, `.well-known/`, `.gitmodules`, auth, session or secrets code, major dependency bumps, `claude/issue-N` factory PRs and `autofix/**`. A plain Dependabot action version bump is exempt. Claude can only raise a rating.
+- The same review is also the content scan. It reads the lines a PR adds (images are never scanned) for spam, sexual content, hate, harassment and extreme swearing. A flag blocks the merge, lists file, line and category without quoting the text, and is not repaired by the fix workflow.
+- `workflows/auto-merge.yml`: turns on GitHub auto-merge (squash) for same-repo PRs opened by the owner or Dependabot, never anyone else and never forks, using `DEPENDABOT_REPAIR_TOKEN` so the merge triggers the push-to-main deploy. GitHub merges once the required checks pass.
+- `workflows/fix.yml`: when a check goes red on an open same-repo PR, Claude makes the smallest repair and pushes up to 3 `CI-Fix-Attempt` commits. It never touches `.github/`, never repairs a high-risk rating and never weakens a test.
 
-Secrets: `CLAUDE_CODE_OAUTH_TOKEN` and `DEPENDABOT_REPAIR_TOKEN`. Optional repo variable `CLAUDE_MODEL` pins the repair model.
+This repo is public, so GitHub blocks `pull_request_target` unless an Actions policy allows it; the repo has one that allows all events.
 
-The workflows refer to the CI workflows by name and `hugo.yaml` by filename. Update the automation workflows if you rename them. `HUGO_VERSION` is duplicated in `hugo.yaml`, `ci.yaml` and `dependabot-pr-repair.yml`; keep them in sync.
+Secrets: `CLAUDE_CODE_OAUTH_TOKEN` and `DEPENDABOT_REPAIR_TOKEN`, each in both the Actions and the Dependabot secret stores. `HUGO_VERSION` is duplicated in `hugo.yaml` and `ci.yaml`; keep them in sync. The fix workflow refers to `ci.yaml` and `hugo.yaml` by workflow name.
