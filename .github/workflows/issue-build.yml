@@ -140,7 +140,7 @@ jobs:
         if: steps.pick.outputs.found == 'true'
         # Let the next step record the outcome and decide the job's result.
         continue-on-error: true
-        uses: anthropics/claude-code-action@c84e279f859e2591391e95bd309286eb111c345f # v1.0.284
+        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
         env:
           # Deliberately no PAT in the environment Claude can read.
           GH_TOKEN: ""
