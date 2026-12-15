@@ -141,11 +141,10 @@ def rule_reasons(*, pr_author, head_ref, title, files, commits, patch_for, fix_f
     if head_ref.startswith(("claude/issue-", "autofix/")):
         reasons.append("built from issue text or production error data")
 
-    if pr_author == DEPENDABOT:
-        # Major bumps are allowed: the other checks and Claude's review still apply.
-        # Only a bump whose versions cannot be read blocks.
-        if has_major_bump(title, [c.get("commit", {}).get("message", "") for c in commits]) is None:
-            reasons.append("could not tell which dependency versions changed")
+    # Major bumps are allowed: the other checks and Claude's review still apply.
+    # Only a Dependabot bump whose versions cannot be read blocks.
+    if pr_author == DEPENDABOT and has_major_bump(title, [c.get("commit", {}).get("message", "") for c in commits]) is None:
+        reasons.append("could not tell which dependency versions changed")
 
     for path in fix_files:
         if TEST_OR_CHECK_CONFIG.search(path):
