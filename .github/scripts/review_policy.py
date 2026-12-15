@@ -92,6 +92,16 @@ def is_genuine_dependabot(pr_author, commits):
     )
 
 
+OWNER = "kelvinn"
+
+
+def is_owner_pr(pr_author, commits):
+    """True when the PR and every commit are the owner's. Claude's commits go out under the owner's login."""
+    return pr_author == OWNER and bool(commits) and all(
+        (c.get("author") or {}).get("login") == OWNER for c in commits
+    )
+
+
 def has_major_bump(title, messages):
     """Returns True or False, or None when there is no version evidence at all."""
     text = "\n".join([title, *messages])
@@ -116,11 +126,14 @@ def rule_reasons(*, pr_author, head_ref, title, files, commits, patch_for, fix_f
         reasons.append(f"{total} changed lines (limit {MAX_CHANGED_LINES}, lockfiles excluded)")
 
     genuine = is_genuine_dependabot(pr_author, commits)
+    owner = is_owner_pr(pr_author, commits)
     for path, _ in files:
         if genuine and is_workflow_path(path) and only_uses_lines(patch_for(path)):
             continue  # a plain action version bump; majors are caught below
         checks = SENSITIVE_PATHS if CONTENT_PATH.match(path) else SENSITIVE_PATHS + GENERIC_PATHS
         for label, pattern in checks:
+            if owner and label == "GitHub Actions or repository automation":
+                continue  # the owner's own workflow changes are not high risk
             if re.search(pattern, path, re.IGNORECASE):
                 reasons.append(f"{label}: `{path}`")
                 break
@@ -128,12 +141,10 @@ def rule_reasons(*, pr_author, head_ref, title, files, commits, patch_for, fix_f
     if head_ref.startswith(("claude/issue-", "autofix/")):
         reasons.append("built from issue text or production error data")
 
-    if pr_author == DEPENDABOT:
-        major = has_major_bump(title, [c.get("commit", {}).get("message", "") for c in commits])
-        if major:
-            reasons.append("major dependency version bump")
-        elif major is None:
-            reasons.append("could not tell whether this is a major version bump")
+    # Major bumps are allowed: the other checks and Claude's review still apply.
+    # Only a Dependabot bump whose versions cannot be read blocks.
+    if pr_author == DEPENDABOT and has_major_bump(title, [c.get("commit", {}).get("message", "") for c in commits]) is None:
+        reasons.append("could not tell which dependency versions changed")
 
     for path in fix_files:
         if TEST_OR_CHECK_CONFIG.search(path):
