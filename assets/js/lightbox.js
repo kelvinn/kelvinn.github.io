@@ -19,7 +19,7 @@
   closeBtn.type = 'button';
   closeBtn.className = 'lightbox-close';
   closeBtn.setAttribute('aria-label', 'Close image');
-  closeBtn.innerHTML = '&times;';
+  closeBtn.textContent = '×';
 
   var full = document.createElement('img');
   full.className = 'lightbox-img';

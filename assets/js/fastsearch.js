@@ -68,7 +68,8 @@ function activeToggle(ae) {
 
 function reset() {
     resultsAvailable = false;
-    resList.innerHTML = sInput.value = ''; // clear inputbox and searchResults
+    resList.replaceChildren(); // clear searchResults
+    sInput.value = ''; // clear inputbox
     sInput.focus(); // shift focus to input box
 }
 
@@ -85,20 +86,30 @@ sInput.onkeyup = function (e) {
         }
         if (results.length !== 0) {
             // build our html if result exists
-            let resultSet = ''; // our results bucket
-
+            // build the results with DOM APIs so titles and permalinks from the index are never parsed as HTML
+            const frag = document.createDocumentFragment();
             for (let item in results) {
-                resultSet += `<li class="post-entry"><header class="entry-header">${results[item].item.title}&nbsp;»</header>` +
-                    `<a href="${results[item].item.permalink}" aria-label="${results[item].item.title}"></a></li>`
+                const entry = results[item].item;
+                const li = document.createElement('li');
+                li.className = 'post-entry';
+                const header = document.createElement('header');
+                header.className = 'entry-header';
+                header.textContent = entry.title + ' »';
+                const link = document.createElement('a');
+                link.href = entry.permalink;
+                link.setAttribute('aria-label', entry.title);
+                li.appendChild(header);
+                li.appendChild(link);
+                frag.appendChild(li);
             }
 
-            resList.innerHTML = resultSet;
+            resList.replaceChildren(frag);
             resultsAvailable = true;
             first = resList.firstChild;
             last = resList.lastChild;
         } else {
             resultsAvailable = false;
-            resList.innerHTML = '';
+            resList.replaceChildren();
         }
     }
 }
