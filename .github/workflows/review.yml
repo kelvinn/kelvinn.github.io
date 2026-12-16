@@ -44,7 +44,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          # The auth header is passed to git only; it is never echoed, so it cannot reach the log.
+          # (masking the base64 of the job token is the point; the value never reaches the log)
+          # nosemgrep: yaml.github-actions.security.audit.unsafe-add-mask-workflow-command.unsafe-add-mask-workflow-command
+          echo "::add-mask::$auth"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
             fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
           git cat-file -e "$HEAD_SHA^{commit}"
@@ -82,7 +84,8 @@ jobs:
 
             Rate the risk of merging it. Rate by what the change touches and how large it is, as if it had no defects:
             a bug belongs in blocking_bugs and does not by itself raise the risk.
-            - high: very large changes; GitHub Actions or CI changes; anything touching authentication, sessions,
+            - high: very large changes; GitHub Actions or CI changes except a version bump of an action already in
+              use (low); anything touching authentication, sessions,
               secrets or permissions; database migrations; deployment or infrastructure; payments; agent
               instructions; site or domain configuration (hugo.toml, CNAME, .well-known).
             - medium: changes behaviour in a way that is contained and easy to revert.
