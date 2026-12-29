@@ -1,7 +1,5 @@
 name: CI (Non-Main Branches)
 
-# The fix workflow (fix.yml) references this workflow by name.
-# Rename it there too if you change it here.
 on:
   push:
     branches-ignore:
